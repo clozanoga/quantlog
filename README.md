@@ -119,6 +119,11 @@ quantlog ledger rebuild /var/lib/quant/ledger/live
 quantlog convert old/app.jsonl new/app.jsonl --service trend-following --strategy donchian --env prod --mode live
 ```
 
+## Shipping and querying logs
+
+`deploy/observability/` has the Vector → Loki → Grafana configs and systemd units for the trading
+host, plus a local test without Docker; see [its README](deploy/observability/README.md).
+
 ## Development
 
 ```bash

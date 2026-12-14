@@ -1,0 +1,30 @@
+# /etc/systemd/system/loki.service
+# Loki shares the VPS with the trading bots: hard memory/CPU caps and a low CPU weight
+# keep it from slowing them. Raise MemoryMax if `systemctl status loki` shows OOM kills.
+[Unit]
+Description=Loki log store for quantlog
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=loki
+Group=loki
+StateDirectory=loki
+Environment=LOKI_DATA_DIR=/var/lib/loki
+ExecStart=/usr/local/bin/loki -config.file=/etc/loki/loki.yaml -config.expand-env=true
+Restart=on-failure
+RestartSec=5
+
+MemoryMax=512M
+CPUQuota=50%
+CPUWeight=20
+IOWeight=20
+Nice=10
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

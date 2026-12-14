@@ -1,0 +1,8 @@
+# Local test: ship quantlog JSONL files (per-run logs and backtest ledgers).
+# QUANTLOG_FILES is a glob, e.g. ~/git-repos/hedged-martingale-grid/outputs/backtests/**/*.jsonl
+
+sources:
+  quantlog_source:
+    type: file
+    include: ["${QUANTLOG_FILES}"]
+    read_from: beginning

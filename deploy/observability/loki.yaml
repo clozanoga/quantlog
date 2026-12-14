@@ -1,0 +1,50 @@
+# Loki, single process, filesystem storage. Start with -config.expand-env=true:
+#   loki -config.file=loki.yaml -config.expand-env=true
+# LOKI_DATA_DIR defaults to /var/lib/loki (the VPS); set it for a local test.
+
+auth_enabled: false
+
+server:
+  # Only this machine (Vector, Grafana) talks to Loki; nothing is exposed.
+  http_listen_address: 127.0.0.1
+  http_listen_port: 3100
+  grpc_listen_address: 127.0.0.1
+  grpc_listen_port: 9096
+  log_level: warn
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: ${LOKI_DATA_DIR:-/var/lib/loki}
+  storage:
+    filesystem:
+      chunks_directory: ${LOKI_DATA_DIR:-/var/lib/loki}/chunks
+      rules_directory: ${LOKI_DATA_DIR:-/var/lib/loki}/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  # Logs explain decisions; the ledger (never shipped here) is the books and records.
+  retention_period: ${LOKI_RETENTION:-720h}
+  # Lines older than a week are refused (e.g. a backlog shipped after a long outage).
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+
+compactor:
+  working_directory: ${LOKI_DATA_DIR:-/var/lib/loki}/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false

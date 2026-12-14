@@ -1,0 +1,46 @@
+# quantlog records -> Loki. Combine with one source file, which defines `quantlog_source`:
+#   vector --config vector/pipeline.yaml --config vector/source-files.yaml      (local test)
+#   vector --config vector/pipeline.yaml --config vector/source-journald.yaml   (VPS)
+
+data_dir: ${VECTOR_DATA_DIR:-/var/lib/vector}
+
+transforms:
+  quantlog:
+    type: remap
+    inputs: [quantlog_source]
+    # Lines that are not quantlog JSON (anything else in the journal, tracebacks printed
+    # before configure()) are dropped here; journalctl still has them.
+    drop_on_abort: true
+    source: |
+      read_at = .timestamp
+      parsed, err = parse_json(string!(.message))
+      if err != null || !is_object(parsed) { abort }
+      . = object!(parsed)
+      if !exists(.schema) || !exists(.service) { abort }
+      # Ledger rows have no level; give them one so the label always renders.
+      if !exists(.level) { .level = "LEDGER" }
+      # Loki's timestamp is the write time (ts). Market time (event_ts) stays in the
+      # line: a backtest's event_ts is months old and Loki would reject it.
+      .timestamp = parse_timestamp(string(.ts) ?? "", format: "%+") ?? read_at
+
+sinks:
+  loki:
+    type: loki
+    inputs: [quantlog]
+    endpoint: ${LOKI_URL:-http://127.0.0.1:3100}
+    encoding:
+      codec: json
+      except_fields: [timestamp]
+    out_of_order_action: accept
+    # Few values each: these are Loki streams. run_id, symbol, setup_id and event stay in
+    # the JSON line and are filtered at query time with `| json`.
+    labels:
+      service: "{{ service }}"
+      mode: "{{ mode }}"
+      env: "{{ env }}"
+      level: "{{ level }}"
+      domain: "{{ domain }}"
+    buffer:
+      type: disk
+      max_size: 268435488   # 256 MiB: rides out a Loki restart without losing lines
+      when_full: block

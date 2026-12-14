@@ -1,0 +1,9 @@
+# VPS: every quantlog service writes JSON lines to stdout, which journald keeps.
+# All units of the current boot are read; the pipeline keeps quantlog records only,
+# so a new strategy service needs no change here. The vector user must be in the
+# systemd-journal group.
+
+sources:
+  quantlog_source:
+    type: journald
+    current_boot_only: true
