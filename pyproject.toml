@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quantlog"
+version = "1.0.0"
+description = "Shared structured logging and trade ledger for the trading projects"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Cesar Lozano" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: POSIX :: Linux",
+]
+# Standard library only at run time.
+dependencies = []
+
+[project.scripts]
+quantlog = "quantlog.cli:main"
+
+# Projects that install quantlog get the `qlog` fixture automatically.
+[project.entry-points.pytest11]
+quantlog = "quantlog.testing"
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.22",
+    "mypy>=1.11",
+    "pytest>=8.2",
+    "ruff>=0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quantlog"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "G", "T20"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# pytest's own log capture re-raises formatting errors; quantlog owns the root handler here.
+addopts = "-ra -p no:logging"
+
+[tool.mypy]
+python_version = "3.11"
+strict_optional = true
+warn_unused_ignores = true

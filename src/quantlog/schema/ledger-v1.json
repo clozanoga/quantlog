@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlog/schema/ledger-v1.json",
+  "title": "quantlog ledger row, envelope v1",
+  "type": "object",
+  "required": [
+    "ts", "event_ts", "schema", "service", "strategy", "env", "mode", "host", "pid",
+    "version", "run_id", "ledger_seq", "event", "domain", "symbol", "msg", "payload"
+  ],
+  "properties": {
+    "ts": {"$ref": "#/$defs/instant"},
+    "event_ts": {"$ref": "#/$defs/instant"},
+    "schema": {"const": 1},
+    "service": {"type": "string", "minLength": 1},
+    "strategy": {"type": "string", "minLength": 1},
+    "env": {"enum": ["prod", "demo", "dev"]},
+    "mode": {"enum": ["live", "paper", "backtest", "test"]},
+    "host": {"type": "string"},
+    "pid": {"type": "integer", "minimum": 0},
+    "version": {"type": "string"},
+    "run_id": {"type": "string", "minLength": 1},
+    "ledger_seq": {"type": "integer", "minimum": 1},
+    "event": {"type": "string", "pattern": "^[a-z]+\\.[a-z][a-z0-9_]*$"},
+    "domain": {"enum": ["signal", "order", "trade", "risk"]},
+    "symbol": {"type": "string", "minLength": 1},
+    "setup_id": {"type": "string", "minLength": 1},
+    "order_id": {"type": "string", "minLength": 1},
+    "msg": {"type": "string", "pattern": "^[^\\n]*$"},
+    "payload": {"type": "object"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "instant": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    }
+  }
+}
